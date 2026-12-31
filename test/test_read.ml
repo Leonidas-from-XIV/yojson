@@ -102,6 +102,14 @@ let from_string_fail_escaped_char () =
     (Yojson.Json_error "Line 1, bytes 2-4:\nInvalid escape sequence 'a\"'")
     (parse {|"\a"|})
 
+let from_string_infinity () =
+  Alcotest.check_raises "Invalid escape sequence"
+    (Yojson.Json_error "Line 1, bytes 2-4:\nInvalid escape sequence 'a\"'")
+    (parse {|1e999|});
+  Alcotest.check_raises "Invalid escape sequence"
+    (Yojson.Json_error "Line 1, bytes 2-4:\nInvalid escape sequence 'a\"'")
+    (parse {|-1e999|})
+
 let from_file () =
   let input_file = Filename.temp_file "test_yojson_from_file" ".json" in
   let oc = open_out input_file in
@@ -173,6 +181,7 @@ let single_json =
       from_string_wrapping_int_is_intlit );
     ("from_string_int_limits", `Quick, from_string_int_limits);
     ("from_string_fail_escaped_char", `Quick, from_string_fail_escaped_char);
+    ("from_string_infinity", `Quick, from_string_infinity);
     ("from_file", `Quick, from_file);
     ("unquoted_from_string", `Quick, unquoted_from_string);
     ("map_ident", `Quick, map_ident);
